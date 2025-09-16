@@ -99,7 +99,7 @@
         <div id="name-display" class="student-name"></div>
         <div class="controls">
             <input type="text" id="name-input" placeholder="Enter your name here">
-            <button onclick="window.location.href='quiz.html'" class="back-btn">Back to Quiz</button>
+            <button onclick="window.location.href='index.html'" class="back-btn">Back to Quiz</button>
             <button onclick="saveAsPdf()" class="save-btn">Save as PDF</button>
         </div>
     </div>
@@ -113,9 +113,8 @@
         });
 
         function saveAsPdf() {
-            if (!nameInput.value) {
-                nameDisplay.textContent = "Anonymous";
-            }
+            const studentName = nameInput.value.trim();
+            nameDisplay.textContent = studentName || "Anonymous";
             window.print();
         }
     </script>

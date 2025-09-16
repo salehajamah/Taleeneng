@@ -99,10 +99,16 @@
   }
 
   function diff(user, target){
-    let out=""; const N=Math.max(user.length,target.length);
-    for(let i=0;i<N;i++){
-      const a=user[i]||"", b=target[i]||"";
-      out += (a===b? a : `<span class="bad">${b||"∅"}</span>`);
+    let out = "";
+    for(let i=0; i < user.length; i++){
+      if(i < target.length && user[i] === target[i]){
+        out += user[i];
+      } else {
+        out += `<span class="bad">${user[i] || ""}</span>`;
+      }
+    }
+    if (user.length < target.length) {
+      out += ` <span class="bad">...</span>`;
     }
     return out;
   }
@@ -170,7 +176,7 @@
             setTimeout(() => { window.location.href = 'certificate.html'; }, 1500);
           }
         }else{
-          feedback.innerHTML = `خطأ ✖ — الصحيح: ${diff(guess,target)}`;
+          feedback.innerHTML = `خطأ ✖: ${diff(guess,target)}`;
           input.focus();
         }
       };
