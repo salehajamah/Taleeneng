@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إملاء المفردات – تلميح مطابق للمواضع</title>
+<style>
+  :root{--bg:#0f172a;--card:#0b1220;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--good:#22c55e;--blue:#3b82f6}
+  body{font-family:system-ui,Segoe UI,Roboto;background:var(--bg);color:var(--text);margin:0;padding:0}
+  .main-header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;text-align:center;font-size:14px;position:fixed;top:0;left:0;right:0;z-index:100}
+  .main-header p{margin:4px 0;color:var(--muted)}
+  .main-header strong{color:var(--text)}
+  .wrap{max-width:960px;margin:auto;padding:120px 24px 24px}
+  h1{margin:0 0 10px;font-size:20px}
+  .muted{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;padding:6px 10px;border:1px solid var(--border);border-radius:999px;color:#cbd5e1;font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+  .item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#0a1020;border:1px solid var(--border);border-radius:12px;padding:12px}
+  .hint{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em}
+  .hint .ltr{direction:ltr;unicode-bidi:isolate;white-space:pre;display:inline-block}
+  input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#08101f;color:var(--text)}
+  button{border:0;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  .speak{background:linear-gradient(135deg,#60a5fa,var(--blue));color:#051430}
+  .mut{background:#0b1220;color:var(--text);border:1px solid var(--border)}
+  .check{background:linear-gradient(135deg,var(--good),#16a34a);color:#06230f}
+  .good{color:#06230f;background:var(--good);padding:3px 8px;border-radius:8px;display:inline-block}
+  .bad{color:#ef4444}
+  @media print {
+    body { background: #fff; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .main-header { position: static; background: #fff; border-bottom: 2px solid #000; color: #000; }
+    .main-header p, .main-header strong { color: #000; }
+    .wrap { padding-top: 0; }
+    .card, .item, .row, h1, .muted { display: none; }
+  }
+</style>
+
+<body>
+
+<header class="main-header">
+  <p><strong>عمل الطالبة:</strong> تالين المالكي</p>
+  <p><strong>الصف:</strong> السادس الابتدائي - <strong>الفصل الدراسي:</strong> الاول 1447 هـ</p>
+  <p><strong>معلمة المادة:</strong> الاستاذة / نجمه عبدالله زنان</p>
+</header>
+
+<div class="wrap">
+  <h1>إملاء المفردات – الحروف المكشوفة في مواضعها الحقيقية</h1>
+  <p class="muted">يُعرَض التلميح بطول الكلمة نفسها وللاتجاه LTR داخل السطر، بحيث تمثّل كل “_” حرفًا مفقودًا في موضعه الدقيق دون تحريكٍ للأحرف.</p>
+
+  <div class="row">
+    <span class="pill">الدرجة: <b id="score">0</b>/<b id="total">0</b></span>
+    <span class="pill" id="status">جاهز</span>
+  </div>
+
+  <div class="card">
+    <div class="grid" id="list"></div>
+  </div>
+</div>
+
+<script>
+  // الكلمات
+  const words = ["ride","enjoying","horrible","unusual","unfriendly","messy","unlucky","unkind","untidy","excited"];
+
+  // تلميح يطابق المواضع: مصفوفة بطول الكلمة ثم join("") بلا مسافات
+  function exactPosHint(word){
+    const n = word.length;
+    const revealCount = n >= 7 ? 3 : 2;
+
+    // فهارس 0..n-1
+    const all = Array.from({length:n}, (_,i)=>i);
+
+    // اختيار غير متجاور قدر الإمكان
+    const chosen = [];
+    const pool = [...all];
+    while(pool.length && chosen.length < revealCount){
+      const i = Math.floor(Math.random()*pool.length);
+      const idx = pool[i];
+      if(!chosen.some(c => Math.abs(c-idx) === 1)) chosen.push(idx);
+      pool.splice(i,1);
+    }
+    // إكمال إن لزم
+    while(chosen.length < revealCount){
+      const r = all.find(k => !chosen.includes(k));
+      if(r === undefined) break;
+      chosen.push(r);
+    }
+
+    const arr = new Array(n).fill("_");
+    chosen.forEach(i => { arr[i] = word[i]; });
+    return arr.join(""); // لا مسافات إطلاقًا
+  }
+
+  // نطق فقط
+  function speak(text){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.9; u.pitch = 1.0;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+
+  function diff(user, target){
+    let out=""; const N=Math.max(user.length,target.length);
+    for(let i=0;i<N;i++){
+      const a=user[i]||"", b=target[i]||"";
+      out += (a===b? a : `<span class="bad">${b||"∅"}</span>`);
+    }
+    return out;
+  }
+
+  const list = document.getElementById('list');
+  const statusEl = document.getElementById('status');
+  const scoreEl = document.getElementById('score');
+  const totalEl = document.getElementById('total');
+  totalEl.textContent = words.length;
+  let score = 0;
+
+  function render(){
+    list.innerHTML = "";
+    words.forEach(w=>{
+      const item = document.createElement('div');
+      item.className = 'item';
+
+      const left = document.createElement('div');
+
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      // تغليف التلميح داخل span LTR مع white-space:pre لتثبيت المواضع
+      hint.innerHTML = `تلميح: <span class="ltr">${exactPosHint(w)}</span>`;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'اكتب الكلمة كاملة…';
+      input.autocomplete = 'off';
+
+      const feedback = document.createElement('div');
+      feedback.className = 'muted';
+
+      left.appendChild(hint);
+      left.appendChild(input);
+      left.appendChild(feedback);
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.flexDirection = 'column';
+      right.style.gap = '6px';
+
+      const speakBtn = document.createElement('button');
+      speakBtn.className = 'speak';
+      speakBtn.textContent = '🔊 نُطق';
+      speakBtn.onclick = ()=>{ speak(w); statusEl.textContent = 'تشغيل الصوت…'; };
+
+      const newHintBtn = document.createElement('button');
+      newHintBtn.className = 'mut';
+      newHintBtn.textContent = 'تلميح آخر';
+      newHintBtn.onclick = ()=>{ hint.innerHTML = `تلميح: <span class="ltr">${exactPosHint(w)}</span>`; };
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'check';
+      checkBtn.textContent = 'تحقق';
+      checkBtn.onclick = ()=>{
+        const guess = (input.value||"").trim().toLowerCase();
+        const target = w.toLowerCase();
+        if(!guess){ feedback.textContent = "اكتب أولاً."; return; }
+        if(guess === target){
+          feedback.innerHTML = `صحيح ✔ — <span class="good">${w}</span>`;
+          input.disabled = true; checkBtn.disabled = true;
+          score++; scoreEl.textContent = score;
+          if (score === words.length) {
+            statusEl.textContent = 'اكتمل الاختبار!';
+            setTimeout(() => { window.location.href = 'certificate.html'; }, 1500);
+          }
+        }else{
+          feedback.innerHTML = `خطأ ✖ — الصحيح: ${diff(guess,target)}`;
+          input.focus();
+        }
+      };
+
+      right.appendChild(speakBtn);
+      right.appendChild(newHintBtn);
+      right.appendChild(checkBtn);
+
+      item.appendChild(left);
+      item.appendChild(right);
+      list.appendChild(item);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

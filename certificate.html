@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Certificate</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #0b1220;
+            --border: #1f2937;
+            --text: #e5e7eb;
+            --good: #22c55e;
+            --blue: #3b82f6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .certificate-container {
+            text-align: center;
+            background: var(--card);
+            padding: 40px 60px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            min-width: 600px;
+        }
+        h1 {
+            font-size: 48px;
+            color: var(--good);
+            margin: 0;
+        }
+        p {
+            font-size: 20px;
+            color: var(--text);
+        }
+        .student-name {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--blue);
+            margin: 20px 0;
+            border-bottom: 2px solid var(--blue);
+            display: inline-block;
+            padding-bottom: 5px;
+            min-height: 40px;
+        }
+        .controls {
+            margin-top: 30px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #08101f;
+            color: var(--text);
+            width: 250px;
+            text-align: center;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        .save-btn {
+            background: var(--good);
+            color: #06230f;
+        }
+        .back-btn {
+            background: #0b1220;
+        }
+
+        @media print {
+            body { background-color: #fff; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .controls { display: none; }
+            .certificate-container { background: #fff; box-shadow: none; border: 10px solid var(--good); }
+            h1 { color: var(--good); }
+            p { color: #000; }
+            .student-name { color: var(--blue); border-bottom-color: var(--blue); }
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <h1>Congratulations!</h1>
+        <p>You have successfully completed the vocabulary quiz.</p>
+        <p>This certificate is awarded to:</p>
+        <div id="name-display" class="student-name"></div>
+        <div class="controls">
+            <input type="text" id="name-input" placeholder="Enter your name here">
+            <button onclick="window.location.href='quiz.html'" class="back-btn">Back to Quiz</button>
+            <button onclick="saveAsPdf()" class="save-btn">Save as PDF</button>
+        </div>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('name-input');
+        const nameDisplay = document.getElementById('name-display');
+
+        nameInput.addEventListener('keyup', function() {
+            nameDisplay.textContent = nameInput.value;
+        });
+
+        function saveAsPdf() {
+            if (!nameInput.value) {
+                nameDisplay.textContent = "Anonymous";
+            }
+            window.print();
+        }
+    </script>
+</body>
+</html>
